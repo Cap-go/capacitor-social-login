@@ -1,5 +1,4 @@
 import type { CapacitorConfig } from '@capacitor/cli';
-import pkg from './package.json';
 
 const config: CapacitorConfig = {
   appId: 'app.capgo.plugin.SocialLogin',
@@ -7,13 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   plugins: {
     SplashScreen: {
-      launchAutoHide: false,
-    },
-    CapacitorUpdater: {
-      autoUpdate: true,
-      autoSplashscreen: true,
-      directUpdate: 'always',
-      version: pkg.version,
+      launchAutoHide: true,
     },
 
     SocialLogin: {
