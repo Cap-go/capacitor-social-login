@@ -20,13 +20,25 @@ jobs:
           node-version: 24.x
       - name: Check out
         uses: actions/checkout@v7
-      - name: Enforce capacitor-swift-pm version
+      - name: Enforce Capacitor 9 SwiftPM dependency
         run: |
           set -euo pipefail
-          if ! grep -Eq 'https://github.com/ionic-team/capacitor-swift-pm\.git"[[:space:]]*,[[:space:]]*from:[[:space:]]*"8\.0\.0"' Package.swift; then
-            echo "Expected capacitor-swift-pm to be pinned to 8.0.0 in Package.swift"
+          # Capacitor 9: plugins depend on ionic-team/capacitor.git 9.x, capacitor-swift-pm is gone.
+          files=$(git ls-files 'Package.swift' '*/Package.swift' | grep -v -E '(^|/)example-app/' || true)
+          if [ -z "$files" ]; then
+            echo "No Package.swift found"
             exit 1
           fi
+          for f in $files; do
+            if grep -q 'capacitor-swift-pm' "$f"; then
+              echo "$f still depends on capacitor-swift-pm (Capacitor 8)"
+              exit 1
+            fi
+            if ! grep -Eq 'https://github.com/ionic-team/capacitor\.git"[[:space:]]*,[[:space:]]*from:[[:space:]]*"9\.' "$f"; then
+              echo "Expected ionic-team/capacitor.git from 9.x in $f"
+              exit 1
+            fi
+          done
   build_android:
     # Keep this job capped at 10 minutes; never raise it unless explicitly asked.
     timeout-minutes: 10
@@ -76,6 +88,16 @@ jobs:
         run: bun run check:wiring
       - name: Check Cap 9 deprecated APIs
         run: bun run check:cap9-deprecated
+      - name: Cache SwiftPM and DerivedData (Capacitor 9 builds from source)
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            ~/Library/Developer/Xcode/DerivedData
+            build/ios-derived
+          key: ${{ runner.os }}-cap9-ios-${{ hashFiles('**/Package.swift', '**/Package.resolved', '**/*.podspec', '!**/node_modules/**') }}
+          restore-keys: |
+            ${{ runner.os }}-cap9-ios-
       - name: Build
         id: build_code
         run: bun run verify:ios
