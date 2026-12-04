@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -20,6 +21,7 @@ public class OAuth2LoginActivity extends Activity {
     public static final String EXTRA_USER_CANCELLED = "userCancelled";
 
     private String redirectUrl;
+    private LoginWebViewChrome chrome;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -52,10 +54,28 @@ public class OAuth2LoginActivity extends Activity {
                 public void onPageStarted(WebView view, String url, Bitmap favicon) {
                     handleUrl(url);
                 }
+
+                @Override
+                public void onPageCommitVisible(WebView view, String url) {
+                    chrome.reveal();
+                }
+
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    chrome.reveal();
+                }
+
+                @Override
+                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                    if (request.isForMainFrame()) {
+                        // Show the WebView's error page rather than an endless spinner.
+                        chrome.reveal();
+                    }
+                }
             }
         );
 
-        setContentView(webView);
+        chrome = LoginWebViewChrome.install(this, webView, this::cancelByUser);
 
         if (authUrl == null) {
             finishWithError("Missing authorization URL", false);
@@ -112,8 +132,15 @@ public class OAuth2LoginActivity extends Activity {
         finish();
     }
 
+    private void cancelByUser() {
+        if (isFinishing()) {
+            return;
+        }
+        finishWithError("User cancelled", true);
+    }
+
     @Override
     public void onBackPressed() {
-        finishWithError("User cancelled", true);
+        cancelByUser();
     }
 }
