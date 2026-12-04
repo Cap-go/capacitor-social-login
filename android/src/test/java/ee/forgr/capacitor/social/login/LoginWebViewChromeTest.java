@@ -17,6 +17,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
@@ -54,6 +55,26 @@ public class LoginWebViewChromeTest {
         FrameLayout container = contentContainer(activity);
 
         assertEquals(LoginWebViewChrome.DARK_BACKGROUND, ((ColorDrawable) container.getBackground()).getColor());
+    }
+
+    @Test
+    @Config(sdk = 35)
+    public void launchesWithEnforcedEdgeToEdgeAndPadsForSystemBars() {
+        RuntimeEnvironment.getApplication().getApplicationInfo().targetSdkVersion = 35;
+        Activity activity = start(OAuth2LoginActivity.class);
+        assertTrue(
+            LoginWebViewChrome.isEdgeToEdgeEnforced(android.os.Build.VERSION.SDK_INT, activity.getApplicationInfo().targetSdkVersion)
+        );
+        FrameLayout container = contentContainer(activity);
+
+        android.graphics.Insets bars = android.graphics.Insets.of(0, 48, 0, 32);
+        android.view.WindowInsets insets = new android.view.WindowInsets.Builder()
+            .setInsets(android.view.WindowInsets.Type.systemBars(), bars)
+            .build();
+        container.dispatchApplyWindowInsets(insets);
+
+        assertEquals(48, container.getPaddingTop());
+        assertEquals(32, container.getPaddingBottom());
     }
 
     @Test

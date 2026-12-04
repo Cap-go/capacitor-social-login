@@ -71,11 +71,11 @@ final class LoginWebViewChrome {
             new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
         );
 
+        // Set the content first: it creates the window decor, which Window.getInsetsController() dereferences on API 35+.
+        activity.setContentView(container);
         if (isEdgeToEdgeEnforced(Build.VERSION.SDK_INT, activity.getApplicationInfo().targetSdkVersion)) {
             applyEdgeToEdge(window, container, dark);
         }
-
-        activity.setContentView(container);
         registerBackCallback(activity, onCancel);
         return new LoginWebViewChrome(webView, progressBar);
     }
@@ -115,6 +115,7 @@ final class LoginWebViewChrome {
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return WindowInsets.CONSUMED;
         });
+        container.requestApplyInsets();
         WindowInsetsController controller = window.getInsetsController();
         if (controller != null) {
             int lightBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
