@@ -248,17 +248,6 @@ function HomePage() {
           };
         }
       } else if (selectedProvider === 'facebook') {
-        if (
-          Capacitor.getPlatform() === 'ios' &&
-          (facebookConfig.appId !== facebookConfigDefaults.appId ||
-            facebookConfig.clientToken !== facebookConfigDefaults.clientToken)
-        ) {
-          // The iOS Facebook SDK reads FacebookAppID / FacebookClientToken and the fb<appId> URL scheme from Info.plist at
-          // build time, so different values typed here would be silently ignored.
-          throw new Error(
-            'On iOS the Facebook App ID and Client Token come from ios/App/App/Info.plist. Update FacebookAppID, FacebookClientToken and the fb<appId> URL scheme there and rebuild.',
-          );
-        }
         initOptions.facebook = {
           appId: facebookConfig.appId || undefined,
           clientToken: facebookConfig.clientToken || undefined,
@@ -659,10 +648,13 @@ function HomePage() {
                   placeholder="1234567890123456"
                   value={facebookConfig.appId}
                   onChange={(event) => updateFacebookConfig('appId', event.target.value)}
+                  readOnly={isIOS}
                   autoComplete="off"
                 />
                 <p className="hint">
-                  Facebook App ID from Facebook Developer Console. On iOS it is read from Info.plist at build time.
+                  {isIOS
+                    ? 'On iOS the Facebook SDK uses FacebookAppID from Info.plist (build time); this field only applies to Android and web.'
+                    : 'Facebook App ID from Facebook Developer Console.'}
                 </p>
               </div>
 
@@ -674,9 +666,14 @@ function HomePage() {
                   placeholder="your-client-token"
                   value={facebookConfig.clientToken}
                   onChange={(event) => updateFacebookConfig('clientToken', event.target.value)}
+                  readOnly={isIOS}
                   autoComplete="off"
                 />
-                <p className="hint">Facebook Client Token from Facebook Developer Console.</p>
+                <p className="hint">
+                  {isIOS
+                    ? 'On iOS the Facebook SDK uses FacebookClientToken from Info.plist (build time); this field only applies to Android and web.'
+                    : 'Facebook Client Token from Facebook Developer Console.'}
+                </p>
               </div>
 
               <div className="field">
