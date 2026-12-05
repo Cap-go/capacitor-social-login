@@ -27,8 +27,10 @@
         <string>google</string>
         <key>CFBundleURLSchemes</key>
         <array>
-          <!-- Reversed iOSClientId used in src/App.tsx; GoogleSignIn throws if it is missing. -->
+          <!-- Reversed iOS client IDs: src/App.tsx (social login page) and src/authUtils.ts (Firebase pages).
+               GoogleSignIn throws if the scheme for the configured client is missing. -->
           <string>com.googleusercontent.apps.44885413573-57pq0pothq40hh2pulaot47r8e06df64</string>
+          <string>com.googleusercontent.apps.206085278104-qh1i4e2vp949mjihpk2gju73qp4dhksk</string>
         </array>
       </dict>
       <dict>
