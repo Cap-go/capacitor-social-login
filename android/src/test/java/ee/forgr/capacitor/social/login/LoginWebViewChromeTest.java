@@ -3,10 +3,15 @@ package ee.forgr.capacitor.social.login;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.drawable.ColorDrawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -93,6 +98,58 @@ public class LoginWebViewChromeTest {
         activity.onBackPressed();
 
         assertCancelledByUser(activity, TwitterLoginActivity.EXTRA_USER_CANCELLED);
+    }
+
+    @Test
+    public void loginActivitiesDeclareFoldAndResizeConfigChanges() throws PackageManager.NameNotFoundException {
+        int required =
+            ActivityInfo.CONFIG_ORIENTATION |
+            ActivityInfo.CONFIG_SCREEN_SIZE |
+            ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE |
+            ActivityInfo.CONFIG_SCREEN_LAYOUT |
+            ActivityInfo.CONFIG_DENSITY;
+        for (Class<? extends Activity> activityClass : java.util.Arrays.asList(OAuth2LoginActivity.class, TwitterLoginActivity.class)) {
+            ActivityInfo info = RuntimeEnvironment.getApplication()
+                .getPackageManager()
+                .getActivityInfo(new ComponentName(RuntimeEnvironment.getApplication(), activityClass), 0);
+            assertEquals(activityClass.getSimpleName() + " must handle fold/resize itself", required, info.configChanges & required);
+            assertEquals(
+                activityClass.getSimpleName() + " must still recreate on a light/dark switch",
+                0,
+                info.configChanges & ActivityInfo.CONFIG_UI_MODE
+            );
+        }
+    }
+
+    @Test
+    public void oauth2WebViewSurvivesAFoldWithoutReloading() {
+        assertSurvivesFold(OAuth2LoginActivity.class);
+    }
+
+    @Test
+    public void twitterWebViewSurvivesAFoldWithoutReloading() {
+        assertSurvivesFold(TwitterLoginActivity.class);
+    }
+
+    private static <T extends Activity> void assertSurvivesFold(Class<T> activityClass) {
+        Intent intent = new Intent();
+        intent.putExtra(OAuth2LoginActivity.EXTRA_AUTH_URL, "https://provider.example.com/authorize");
+        intent.putExtra(OAuth2LoginActivity.EXTRA_REDIRECT_URL, "https://app.example.com/callback");
+        ActivityController<T> controller = Robolectric.buildActivity(activityClass, intent).setup();
+        Activity before = controller.get();
+        WebView webViewBefore = find(contentContainer(before), WebView.class);
+
+        // Unfolding a Pixel Fold: the cover screen (~411x914dp) becomes the inner screen (~841x701dp).
+        Configuration unfolded = new Configuration(before.getResources().getConfiguration());
+        unfolded.screenWidthDp = 841;
+        unfolded.screenHeightDp = 701;
+        unfolded.smallestScreenWidthDp = 701;
+        unfolded.orientation = Configuration.ORIENTATION_LANDSCAPE;
+        controller.configurationChange(unfolded);
+
+        assertSame("activity must not be recreated", before, controller.get());
+        assertSame("the provider page must not be reloaded", webViewBefore, find(contentContainer(controller.get()), WebView.class));
+        assertFalse(controller.get().isFinishing());
     }
 
     private static void assertCancelledByUser(Activity activity, String userCancelledExtra) {

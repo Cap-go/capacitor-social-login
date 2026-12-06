@@ -30,6 +30,7 @@ We build, improve and fix our plugins with heavy use of AI, so issues usually ge
 
 ## Key features
 
+- **Foldable ready**: tested on iPhone Duo. See [Foldables, tablets and split screen](#foldables-tablets-and-split-screen).
 - **Many providers**: Google, Apple, Facebook, Twitter (X), LinkedIn, TikTok, Telegram and generic OAuth2.
 - **One API**: `initialize()`, `login()`, `logout()`, `isLoggedIn()` and `getAuthorizationCode()`.
 - **Tokens**: `refresh()`, `refreshToken()`, `decodeIdToken()` and expiry helpers.
@@ -97,6 +98,13 @@ https://capgo.app/docs/plugins/social-login/getting-started/
 | v5.\*.\*       | v5.\*.\*                | ❌          |
 
 > **Note:** The major version of this plugin follows the major version of Capacitor. Use the version that matches your Capacitor installation (e.g., plugin v9 for Capacitor 9). Only the latest major version is actively maintained.
+
+## Foldables, tablets and split screen
+
+Sign-in sheets re-lay out when the device folds or unfolds, so users don't lose a login half way through.
+
+- **iPhone Duo**: tested on the iPhone Duo simulator (iOS 27.2) on the folded cover screen, the unfolded inner screen, and through a live fold and unfold.
+- **Android foldables (Galaxy Z Fold, Pixel Fold), tablets and multi-window**: the login WebView screens are kept across a fold instead of being restarted. Apple login with `useBroadcastChannel: true` uses a dialog owned by your activity, so declare `orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|navigation|density` in `android:configChanges` (the fold-related entries of the current Capacitor app template, which also lists `locale|uiMode`; only add `uiMode` if your app handles theme changes itself, and check projects created from older templates for missing entries) to keep it through a fold.
 
 ## Install
 

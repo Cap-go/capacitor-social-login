@@ -122,6 +122,12 @@ body {
   transform: translateY(0);
 }
 
+.firebase-button--text {
+  width: auto;
+  padding: 0 0.9rem;
+  font-weight: 600;
+}
+
 .firebase-button svg {
   width: 24px;
   height: 24px;
@@ -578,11 +584,15 @@ body {
 .actions {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   gap: 0.85rem;
 }
 
 .actions button {
-  flex: 1;
+  /* Wrap instead of overflowing the card when a row holds many or long labels (e.g. on a foldable inner screen). */
+  flex: 1 1 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 0.85rem 0.95rem;
   border-radius: 0.95rem;
   border: none;
@@ -806,6 +816,10 @@ body {
     height: 36px;
   }
 
+  .firebase-button--text {
+    width: auto;
+  }
+
   .firebase-button svg {
     width: 20px;
     height: 20px;
@@ -823,6 +837,11 @@ body {
 
   .actions {
     flex-direction: column;
+  }
+
+  .actions button {
+    /* In a column the 9rem basis would become each button's height. */
+    flex-basis: auto;
   }
 
   .giga-button-section {

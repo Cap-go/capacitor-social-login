@@ -1186,7 +1186,7 @@ extension SocialLoginPlugin {
 
 extension SocialLoginPlugin: ASWebAuthenticationPresentationContextProviding {
     public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        return self.bridge?.viewController?.view.window ?? ASPresentationAnchor()
+        return PresentationWindowResolver.window(hostViewController: self.bridge?.viewController) ?? ASPresentationAnchor()
     }
 }
 
