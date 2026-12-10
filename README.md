@@ -45,6 +45,8 @@ This plugin is a fork of [@codetrix-studio/capacitor-google-auth](https://github
 
 If you're currently using `@codetrix-studio/capacitor-google-auth`, we recommend migrating to this plugin. You can follow our [migration guide here](https://github.com/Cap-go/capacitor-social-login/blob/main/MIGRATION_CODETRIX.md).
 
+<a id="about"></a>
+
 ## Supported social login providers
 All social logins in one plugin
 
@@ -74,6 +76,8 @@ Use the Auth Connect preset wrapper (`SocialLoginAuthConnect`) to log in with `a
 
 Read the full [Capacitor Social Login plugin documentation](https://capgo.app/docs/plugins/social-login/) on the Capgo docs, or start with the [Capacitor social login getting started guide](https://capgo.app/docs/plugins/social-login/getting-started/).
 
+<a id="compatibility"></a>
+
 ## Capacitor version compatibility
 
 | Plugin version | Capacitor compatibility | Maintained |
@@ -92,6 +96,8 @@ Sign-in sheets re-lay out when the device folds or unfolds, so users don't lose 
 
 - **iPhone Duo**: tested on the iPhone Duo simulator (iOS 27.2) on the folded cover screen, the unfolded inner screen, and through a live fold and unfold.
 - **Android foldables (Galaxy Z Fold, Pixel Fold), tablets and multi-window**: the login WebView screens are kept across a fold instead of being restarted. Apple login with `useBroadcastChannel: true` uses a dialog owned by your activity, so declare `orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|navigation|density` in `android:configChanges` (the fold-related entries of the current Capacitor app template, which also lists `locale|uiMode`; only add `uiMode` if your app handles theme changes itself, and check projects created from older templates for missing entries) to keep it through a fold.
+
+<a id="install"></a>
 
 ## Install the Capacitor Social Login plugin
 
@@ -1100,6 +1106,8 @@ Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compil
 
 No plugin API was removed: the JavaScript API of v9 is the same as v8.
 
+<a id="api"></a>
+
 ## Capacitor Social Login plugin API
 
 <docgen-index>
@@ -1939,9 +1947,7 @@ BackupAgent `onRestoreFinished`). Your backend must supply WebAuthn authenticati
 
 Construct a type with a set of properties K of type T
 
-<code>{
- [P in K]: T;
- }</code>
+<code>{ [P in K]: T; }</code>
 
 
 #### ProviderResponseMap
@@ -1992,9 +1998,7 @@ Construct a type with the properties of T except for those in type K.
 
 From T, pick a set of properties whose keys are in the union K
 
-<code>{
- [P in K]: T[P];
- }</code>
+<code>{ [P in K]: T[P]; }</code>
 
 
 #### Exclude
