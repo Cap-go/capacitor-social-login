@@ -1,13 +1,15 @@
-# @capgo/capacitor-social-login
+# Capacitor Social Login Plugin: Google, Apple and Facebook Sign-In
 
 Add Google, Apple, Facebook and other social sign-ins to your Capacitor app with one plugin and one API across iOS, Android and the web.
+
+`@capgo/capacitor-social-login` is a Capacitor plugin for iOS, Android and Web, usable in Ionic and plain Capacitor apps.
 
 <a href="https://capgo.app/?ref=plugin_social_login"><img src="https://capgo.app/readme-banner.svg?repo=Cap-go/capacitor-social-login" alt="Capgo - Build Capacitor apps with AI, ship updates instantly" /></a>
 
 <div align="center">
   <p><b>Capgo</b>: push fixes to your Capacitor users in minutes, build signed iOS and Android apps without a Mac, and roll back in one click.</p>
   <h2><a href="https://capgo.app/register/?ref=plugin_social_login">➡️ Get started for free</a></h2>
-  <p>14-day unlimited free trial. No credit card required</p>
+  <p>14-day free trial. No credit card required</p>
 </div>
 
 > 🤖 **Building with an AI coding agent?** Install [Capgo skills](https://capgo.app/skills/?ref=plugin_social_login) so Claude Code, Codex, Cursor, Copilot, or Gemini CLI know how to install and use `@capgo/capacitor-social-login` in your Capacitor app: `npx skills add Cap-go/capgo-skills`. Then ask your agent: *"Add @capgo/capacitor-social-login to my Capacitor app and wire it up."* [Agent setup guides](https://capgo.app/agents/?ref=plugin_social_login) · [Hosted MCP](https://capgo.app/docs/ai/mcp/?ref=plugin_social_login)
@@ -43,7 +45,7 @@ This plugin is a fork of [@codetrix-studio/capacitor-google-auth](https://github
 
 If you're currently using `@codetrix-studio/capacitor-google-auth`, we recommend migrating to this plugin. You can follow our [migration guide here](https://github.com/Cap-go/capacitor-social-login/blob/main/MIGRATION_CODETRIX.md).
 
-## About
+## Supported social login providers
 All social logins in one plugin
 
 This plugin implements social auth for:
@@ -68,26 +70,11 @@ Use the Auth Connect preset wrapper (`SocialLoginAuthConnect`) to log in with `a
 - Migration guide: https://github.com/Cap-go/capacitor-social-login/blob/main/MIGRATION_AUTH_CONNECT.md
 - Keycloak setup: https://github.com/Cap-go/capacitor-social-login/blob/main/docs/setup_keycloak.md
 
-## Migrating from v8 to v9
-
-v9 of `@capgo/capacitor-social-login` targets Capacitor 9. Update Capacitor and this plugin together, then sync the native projects:
-
-```bash
-npm install @capacitor/core@^9.0.0 @capacitor/cli@^9.0.0 @capacitor/ios@^9.0.0 @capacitor/android@^9.0.0 @capgo/capacitor-social-login@^9.0.0
-npx cap sync
-```
-
-Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compileSdk 37. Follow the official [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) for the app side changes.
-
-No plugin API was removed: the JavaScript API of v9 is the same as v8.
-
 ## Documentation
 
-Best experience to read the doc here:
+Read the full [Capacitor Social Login plugin documentation](https://capgo.app/docs/plugins/social-login/) on the Capgo docs, or start with the [Capacitor social login getting started guide](https://capgo.app/docs/plugins/social-login/getting-started/).
 
-https://capgo.app/docs/plugins/social-login/getting-started/
-
-## Compatibility
+## Capacitor version compatibility
 
 | Plugin version | Capacitor compatibility | Maintained |
 | -------------- | ----------------------- | ---------- |
@@ -106,7 +93,7 @@ Sign-in sheets re-lay out when the device folds or unfolds, so users don't lose 
 - **iPhone Duo**: tested on the iPhone Duo simulator (iOS 27.2) on the folded cover screen, the unfolded inner screen, and through a live fold and unfold.
 - **Android foldables (Galaxy Z Fold, Pixel Fold), tablets and multi-window**: the login WebView screens are kept across a fold instead of being restarted. Apple login with `useBroadcastChannel: true` uses a dialog owned by your activity, so declare `orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|navigation|density` in `android:configChanges` (the fold-related entries of the current Capacitor app template, which also lists `locale|uiMode`; only add `uiMode` if your app handles theme changes itself, and check projects created from older templates for missing entries) to keep it through a fold.
 
-## Install
+## Install the Capacitor Social Login plugin
 
 You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
 
@@ -1100,7 +1087,20 @@ This plugin stores data in secure locations for native devices.
 For Android, it will store data in Android's Account Manager, which provides system-level account management.
 For iOS, it will store data in the Keychain, which is Apple's secure credential storage.
 
-## API
+## Migrating from v8 to v9
+
+v9 of `@capgo/capacitor-social-login` targets Capacitor 9. Update Capacitor and this plugin together, then sync the native projects:
+
+```bash
+npm install @capacitor/core@^9.0.0 @capacitor/cli@^9.0.0 @capacitor/ios@^9.0.0 @capacitor/android@^9.0.0 @capgo/capacitor-social-login@^9.0.0
+npx cap sync
+```
+
+Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compileSdk 37. Follow the official [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) for the app side changes.
+
+No plugin API was removed: the JavaScript API of v9 is the same as v8.
+
+## Capacitor Social Login plugin API
 
 <docgen-index>
 
@@ -1309,11 +1309,11 @@ Notes:
 - This does not validate the signature or issuer/audience. It only base64url-decodes the payload.
 
 **`email_verified` semantics by provider (for account linking):**
-- **Google** — ID token includes `email_verified` (boolean). When `true`, Google attests
+- **Google**: ID token includes `email_verified` (boolean). When `true`, Google attests
   the user controls that email. Verify the JWT on your backend before trusting it.
-- **Apple** — ID token includes `email_verified` (boolean). When `true`, Apple attests
+- **Apple**: ID token includes `email_verified` (boolean). When `true`, Apple attests
   the user controls that email (including private relay). Verify the JWT on your backend.
-- **Meta (Facebook)** — Limited Login OIDC tokens may include `email` but **do not**
+- **Meta (Facebook)**: Limited Login OIDC tokens may include `email` but **do not**
   include `email_verified`. The presence of `email` is not the same guarantee as
   `email_verified: true` from Google or Apple. Do not link accounts by email across
   providers using Meta claims alone; perform your own email verification if needed.
@@ -1939,7 +1939,9 @@ BackupAgent `onRestoreFinished`). Your backend must supply WebAuthn authenticati
 
 Construct a type with a set of properties K of type T
 
-<code>{ [P in K]: T; }</code>
+<code>{
+ [P in K]: T;
+ }</code>
 
 
 #### ProviderResponseMap
@@ -1990,7 +1992,9 @@ Construct a type with the properties of T except for those in type K.
 
 From T, pick a set of properties whose keys are in the union K
 
-<code>{ [P in K]: T[P]; }</code>
+<code>{
+ [P in K]: T[P];
+ }</code>
 
 
 #### Exclude

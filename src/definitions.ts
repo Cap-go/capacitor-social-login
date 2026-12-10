@@ -1095,7 +1095,7 @@ export interface FacebookLoginResponse {
      * **Not equivalent to Google/Apple `email_verified`:** this field has no verification
      * flag. Meta returns the account's primary email when the `email` permission is
      * granted; it does not expose an `email_verified` boolean comparable to Google or
-     * Apple ID tokens. Treat this as an identifier hint only—verify ownership yourself
+     * Apple ID tokens. Treat this as an identifier hint only. Verify ownership yourself
      * (e.g. magic link) before linking Meta sign-in to Google/Apple accounts by email.
      */
     email: string | null;
@@ -1547,11 +1547,11 @@ export interface SocialLoginPlugin {
    * - This does not validate the signature or issuer/audience. It only base64url-decodes the payload.
    *
    * **`email_verified` semantics by provider (for account linking):**
-   * - **Google** — ID token includes `email_verified` (boolean). When `true`, Google attests
+   * - **Google**: ID token includes `email_verified` (boolean). When `true`, Google attests
    *   the user controls that email. Verify the JWT on your backend before trusting it.
-   * - **Apple** — ID token includes `email_verified` (boolean). When `true`, Apple attests
+   * - **Apple**: ID token includes `email_verified` (boolean). When `true`, Apple attests
    *   the user controls that email (including private relay). Verify the JWT on your backend.
-   * - **Meta (Facebook)** — Limited Login OIDC tokens may include `email` but **do not**
+   * - **Meta (Facebook)**: Limited Login OIDC tokens may include `email` but **do not**
    *   include `email_verified`. The presence of `email` is not the same guarantee as
    *   `email_verified: true` from Google or Apple. Do not link accounts by email across
    *   providers using Meta claims alone; perform your own email verification if needed.
