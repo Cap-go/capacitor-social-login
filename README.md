@@ -1100,8 +1100,6 @@ This plugin stores data in secure locations for native devices.
 For Android, it will store data in Android's Account Manager, which provides system-level account management.
 For iOS, it will store data in the Keychain, which is Apple's secure credential storage.
 
-## API
-
 <!-- capgo-related-plugins:start -->
 ## Related Capgo Plugins
 
@@ -1118,6 +1116,8 @@ If you only need one isolated capability from this plugin without the full featu
 - [`@capgo/capacitor-firebase`](https://github.com/Cap-go/capacitor-firebase) ([docs](https://capgo.app/docs/plugins/firebase-app/)) — Social & OAuth2 login without Firebase Auth (`@capgo/capacitor-firebase-authentication`). Use when you want native Google/Apple/Facebook/OAuth2 login against your own backend without Firebase.
 
 <!-- capgo-related-plugins:end -->
+
+## API
 
 <docgen-index>
 
