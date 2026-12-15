@@ -1106,6 +1106,22 @@ Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compil
 
 No plugin API was removed: the JavaScript API of v9 is the same as v8.
 
+<!-- capgo-related-plugins:start -->
+## Related Capgo Plugins
+
+### Looking for a smaller, single-purpose plugin?
+
+If you only need one isolated capability from this plugin without the full feature set:
+
+- [`@capgo/capacitor-oauth`](https://github.com/Cap-go/capacitor-oauth) ([docs](https://capgo.app/docs/plugins/oauth/)) — Focused alternative if you only need Generic OAuth 2.0 & OpenID Connect (OIDC) authentication with PKCE, token refresh, and logout across iOS, Android, and Web. Zero social-provider SDKs or provider-toggle config when you only authenticate against OAuth 2.0 / OIDC providers (Okta, Auth0, Entra ID, Keycloak, Cognito), plus built-in OIDC `discoverConfiguration()`.
+
+### Complementary Capgo plugins
+
+- [`@capgo/capacitor-inappbrowser`](https://github.com/Cap-go/capacitor-inappbrowser) ([docs](https://capgo.app/docs/plugins/inappbrowser/)) — `openSecureWindow` (ASWebAuthenticationSession / Chrome Custom Tabs) for OAuth redirect flows. Use `capacitor-inappbrowser` when you also need full managed in-app WebViews, multi-window layering, script injection, proxy interception, or cookie/cache control.
+- [`@capgo/capacitor-passkey`](https://github.com/Cap-go/capacitor-passkey) ([docs](https://capgo.app/docs/plugins/passkey/)) — Passwordless WebAuthn / Passkey registration and authentication with WebAuthn shim. Complements `capacitor-social-login` and `capacitor-oauth` for passwordless sign-in.
+- [`@capgo/capacitor-firebase`](https://github.com/Cap-go/capacitor-firebase) ([docs](https://capgo.app/docs/plugins/firebase-app/)) — Social & OAuth2 login without Firebase Auth (`@capgo/capacitor-firebase-authentication`). Use when you want native Google/Apple/Facebook/OAuth2 login against your own backend without Firebase.
+<!-- capgo-related-plugins:end -->
+
 <a id="api"></a>
 
 ## Capacitor Social Login plugin API
@@ -1947,7 +1963,9 @@ BackupAgent `onRestoreFinished`). Your backend must supply WebAuthn authenticati
 
 Construct a type with a set of properties K of type T
 
-<code>{ [P in K]: T; }</code>
+<code>{
+ [P in K]: T;
+ }</code>
 
 
 #### ProviderResponseMap
@@ -1998,7 +2016,9 @@ Construct a type with the properties of T except for those in type K.
 
 From T, pick a set of properties whose keys are in the union K
 
-<code>{ [P in K]: T[P]; }</code>
+<code>{
+ [P in K]: T[P];
+ }</code>
 
 
 #### Exclude
