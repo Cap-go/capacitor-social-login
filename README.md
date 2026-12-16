@@ -1,3 +1,5 @@
+<a id="capgocapacitor-social-login"></a>
+
 # Capacitor Social Login Plugin: Google, Apple and Facebook Sign-In
 
 Add Google, Apple, Facebook and other social sign-ins to your Capacitor app with one plugin and one API across iOS, Android and the web.
