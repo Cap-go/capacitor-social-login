@@ -12,12 +12,12 @@ Pod::Spec.new do |s|
   s.source = { :git => package['repository']['url'], :tag => s.version.to_s }
   s.source_files = 'ios/Sources/**/*.{swift,h,m,c,cc,mm,cpp}'
   s.exclude_files = '**/node_modules/**/*', '**/examples/**/*'
-  s.ios.deployment_target = '15.0'
+  s.ios.deployment_target = '16.0'
   s.dependency 'Capacitor'
   # Provider dependencies (conditionally included via hook script)
   # Hook script modifies these lines based on capacitor.config.ts
   s.dependency 'FBSDKCoreKit', '~> 18.0'
   s.dependency 'FBSDKLoginKit', '~> 18.0'
-  s.dependency 'GoogleSignIn', '~> 9.0.0'
+  s.dependency 'GoogleSignIn', '~> 10.1'
   s.swift_version = '5.1'
 end

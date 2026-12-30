@@ -4,6 +4,11 @@
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <application>
+        <!--
+          The login WebView activities handle fold/unfold, rotation and window resizes themselves, so a posture change
+          relayouts the provider page instead of recreating the activity and reloading it (which threw away typed
+          credentials and multi-step sign-in progress). uiMode is left out so a light/dark switch still re-themes.
+        -->
         <provider
             android:name="com.facebook.internal.FacebookInitProvider"
             android:authorities="${applicationId}.FacebookInitProvider"
@@ -11,10 +16,14 @@
             tools:node="remove" />
         <activity
             android:name="ee.forgr.capacitor.social.login.TwitterLoginActivity"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|density"
             android:exported="false"
             android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
         <activity
             android:name="ee.forgr.capacitor.social.login.OAuth2LoginActivity"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|density"
             android:exported="false"
             android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
     </application>

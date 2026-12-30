@@ -648,9 +648,14 @@ function HomePage() {
                   placeholder="1234567890123456"
                   value={facebookConfig.appId}
                   onChange={(event) => updateFacebookConfig('appId', event.target.value)}
+                  readOnly={isIOS}
                   autoComplete="off"
                 />
-                <p className="hint">Facebook App ID from Facebook Developer Console.</p>
+                <p className="hint">
+                  {isIOS
+                    ? 'On iOS the Facebook SDK uses FacebookAppID from Info.plist (build time); this field only applies to Android and web.'
+                    : 'Facebook App ID from Facebook Developer Console.'}
+                </p>
               </div>
 
               <div className="field">
@@ -661,9 +666,14 @@ function HomePage() {
                   placeholder="your-client-token"
                   value={facebookConfig.clientToken}
                   onChange={(event) => updateFacebookConfig('clientToken', event.target.value)}
+                  readOnly={isIOS}
                   autoComplete="off"
                 />
-                <p className="hint">Facebook Client Token from Facebook Developer Console.</p>
+                <p className="hint">
+                  {isIOS
+                    ? 'On iOS the Facebook SDK uses FacebookClientToken from Info.plist (build time); this field only applies to Android and web.'
+                    : 'Facebook Client Token from Facebook Developer Console.'}
+                </p>
               </div>
 
               <div className="field">

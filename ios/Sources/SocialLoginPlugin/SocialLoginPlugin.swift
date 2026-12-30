@@ -16,7 +16,7 @@ import GoogleSignIn
  */
 @objc(SocialLoginPlugin)
 public class SocialLoginPlugin: CAPPlugin, CAPBridgedPlugin {
-    private let pluginVersion: String = "8.7.12"
+    private let pluginVersion: String = "9.0.3"
     public let identifier = "SocialLoginPlugin"
     public let jsName = "SocialLogin"
     private static let userCancelledCode = "USER_CANCELLED"
@@ -1186,7 +1186,7 @@ extension SocialLoginPlugin {
 
 extension SocialLoginPlugin: ASWebAuthenticationPresentationContextProviding {
     public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        return self.bridge?.viewController?.view.window ?? ASPresentationAnchor()
+        return PresentationWindowResolver.window(hostViewController: self.bridge?.viewController) ?? ASPresentationAnchor()
     }
 }
 

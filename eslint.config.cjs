@@ -4,6 +4,7 @@ module.exports = [
   {
     ignores: [
       'build/**',
+      'android/build/**',
       'dist/**',
       'example-app/**',
       'docs/**',

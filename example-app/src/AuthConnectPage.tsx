@@ -406,7 +406,7 @@ function AuthConnectPage() {
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <button
                 type="button"
-                className="firebase-button"
+                className="firebase-button firebase-button--text"
                 onClick={() => navigate('/')}
                 aria-label="Back to Social Login"
               >

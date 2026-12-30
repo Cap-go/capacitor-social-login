@@ -377,17 +377,6 @@ public class OAuth2Provider implements SocialProvider {
         return errors;
     }
 
-    /**
-     * @deprecated Use initializeProviders instead for multi-provider support
-     */
-    @Deprecated
-    public void initialize(JSONObject config) throws JSONException {
-        // Legacy single-provider init - create a default provider
-        JSONObject wrapper = new JSONObject();
-        wrapper.put("default", config);
-        initializeProviders(wrapper);
-    }
-
     private OAuth2ProviderConfig getProvider(String providerId) {
         return providers.get(providerId);
     }
