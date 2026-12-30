@@ -1493,10 +1493,10 @@ export interface SocialLoginPlugin {
    * then clears that access token without obtaining a new one.
    *
    * **Google Android `hostedDomain`:**
-   * When `initialize({ google: { hostedDomain } })` is set, `refresh()` rejects if the saved ID token's
-   * `hd` claim does not match the configured domain before the early-return path resolves, and rejects again
-   * if Credential Manager returns a new ID token whose `hd` claim does not match. Validation requires a
-   * non-empty matching `hd` claim (email domain alone is not accepted).
+   * With `hostedDomain` configured, if the saved tokens are still valid, `refresh()` resolves only
+   * if the saved ID token's `hd` claim matches the configured domain. A missing or mismatched claim
+   * causes rejection. If the tokens need refreshing, `refresh()` requests a new ID token from
+   * Credential Manager and checks its `hd` claim instead. The email domain alone is insufficient.
    *
    * **Google Offline Mode Limitation:**
    * This method is NOT supported when Google is initialized with `mode: 'offline'`.

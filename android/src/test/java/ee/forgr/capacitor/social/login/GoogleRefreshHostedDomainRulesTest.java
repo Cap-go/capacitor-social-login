@@ -38,7 +38,7 @@ public class GoogleRefreshHostedDomainRulesTest {
     }
 
     @Test
-    public void earlyPathContinuesWhenHostedDomainNotConfigured() {
+    public void earlyPathResolvesWhenHostedDomainNotConfigured() {
         String token = jwtWithPayload("{\"email\":\"user@example.com\"}");
         GoogleRefreshHostedDomainRules.RefreshEarlyPathDecision decision = GoogleRefreshHostedDomainRules.decideValidTokenEarlyPath(
             token,
@@ -47,6 +47,31 @@ public class GoogleRefreshHostedDomainRulesTest {
         );
         assertFalse(decision.rejectForHostedDomain);
         assertTrue(decision.resolveWithoutCredentialRefresh);
+    }
+
+    @Test
+    public void invalidTokensContinueRefreshWithoutHostedDomain() {
+        assertContinuesRefresh(jwtWithPayload("{}"), null);
+    }
+
+    @Test
+    public void invalidTokensContinueRefreshDespiteMismatchedSavedDomain() {
+        assertContinuesRefresh(jwtWithPayload("{\"hd\":\"wrong.com\"}"), "example.com");
+    }
+
+    @Test
+    public void missingIdTokenContinuesRefreshWithHostedDomain() {
+        assertContinuesRefresh(null, "example.com");
+    }
+
+    private static void assertContinuesRefresh(String idToken, String hostedDomain) {
+        GoogleRefreshHostedDomainRules.RefreshEarlyPathDecision decision = GoogleRefreshHostedDomainRules.decideValidTokenEarlyPath(
+            idToken,
+            hostedDomain,
+            false
+        );
+        assertFalse(decision.rejectForHostedDomain);
+        assertFalse(decision.resolveWithoutCredentialRefresh);
     }
 
     @Test

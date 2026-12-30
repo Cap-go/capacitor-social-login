@@ -33,8 +33,8 @@ final class GoogleRefreshHostedDomainRules {
         }
     }
 
-    static RefreshEarlyPathDecision decideValidTokenEarlyPath(String idToken, String hostedDomain, boolean accessOk) {
-        if (idToken == null || !accessOk) {
+    static RefreshEarlyPathDecision decideValidTokenEarlyPath(String idToken, String hostedDomain, boolean hasValidTokens) {
+        if (idToken == null || !hasValidTokens) {
             return RefreshEarlyPathDecision.continueRefresh();
         }
         if (

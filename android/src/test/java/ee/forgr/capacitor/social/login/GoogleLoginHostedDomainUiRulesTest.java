@@ -9,6 +9,18 @@ import org.junit.Test;
 public class GoogleLoginHostedDomainUiRulesTest {
 
     @Test
+    public void hostedDomainUsesStandardUiForEitherRequestedStyle() {
+        assertFalse(GoogleLoginHostedDomainUiRules.useBottomUi(true, "example.com"));
+        assertFalse(GoogleLoginHostedDomainUiRules.useBottomUi(false, "example.com"));
+    }
+
+    @Test
+    public void withoutHostedDomainUsesRequestedStyle() {
+        assertTrue(GoogleLoginHostedDomainUiRules.useBottomUi(true, null));
+        assertFalse(GoogleLoginHostedDomainUiRules.useBottomUi(false, null));
+    }
+
+    @Test
     public void hostedDomainForcesStandardGetSignInWithGoogleOption() {
         GoogleLoginHostedDomainUiRules.LoginUiDecision decision = GoogleLoginHostedDomainUiRules.decideLoginUi(
             true,

@@ -35,18 +35,19 @@ final class GoogleLoginHostedDomainUiRules {
         }
     }
 
+    static boolean useBottomUi(boolean requestedBottomUi, String hostedDomain) {
+        return requestedBottomUi && !GoogleHostedDomainRules.hasConfiguredHostedDomain(hostedDomain);
+    }
+
     static LoginUiDecision decideLoginUi(
         boolean bottomUi,
         boolean filterByAuthorizedAccounts,
         boolean autoSelectEnabled,
         String hostedDomain
     ) {
-        if (!GoogleHostedDomainRules.hasConfiguredHostedDomain(hostedDomain)) {
-            return LoginUiDecision.proceed(bottomUi);
-        }
-        if (autoSelectEnabled || filterByAuthorizedAccounts) {
+        if ((autoSelectEnabled || filterByAuthorizedAccounts) && GoogleHostedDomainRules.hasConfiguredHostedDomain(hostedDomain)) {
             return LoginUiDecision.reject(HOSTED_DOMAIN_INCOMPATIBLE_OPTIONS_MESSAGE);
         }
-        return LoginUiDecision.proceed(false);
+        return LoginUiDecision.proceed(useBottomUi(bottomUi, hostedDomain));
     }
 }

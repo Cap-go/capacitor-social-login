@@ -1118,18 +1118,8 @@ public class GoogleProvider implements SocialProvider {
             return;
         }
 
-        boolean isBottomUi = false;
         JSONObject options = call.getObject("options", new JSObject());
-        if (options.has("style")) {
-            try {
-                isBottomUi = options.getString("style").equals("bottom");
-            } catch (JSONException ex) {
-                // do nothing
-            }
-        }
-        if (GoogleHostedDomainRules.hasConfiguredHostedDomain(this.hostedDomain)) {
-            isBottomUi = false;
-        }
+        boolean isBottomUi = GoogleLoginHostedDomainUiRules.useBottomUi("bottom".equals(options.optString("style")), this.hostedDomain);
         if (isAccountReauthFailed(errorMessage)) {
             handleAccountReauthFailed(e, call, config, options);
             return;
@@ -1536,21 +1526,19 @@ public class GoogleProvider implements SocialProvider {
                 if (GoogleProvider.this.accessToken != null && !GoogleProvider.this.accessToken.isEmpty()) {
                     accessOk = accessTokenIsValid(GoogleProvider.this.accessToken).get(7, TimeUnit.SECONDS);
                 }
-                if (isValidIdToken && accessOk) {
-                    GoogleRefreshHostedDomainRules.RefreshEarlyPathDecision earlyPathDecision =
-                        GoogleRefreshHostedDomainRules.decideValidTokenEarlyPath(
-                            GoogleProvider.this.idToken,
-                            GoogleProvider.this.hostedDomain,
-                            true
-                        );
-                    if (earlyPathDecision.rejectForHostedDomain) {
-                        call.reject(GoogleRefreshHostedDomainRules.refreshHostedDomainRejectionMessage(GoogleProvider.this.hostedDomain));
-                        return;
-                    }
-                    if (earlyPathDecision.resolveWithoutCredentialRefresh) {
-                        call.resolve();
-                        return;
-                    }
+                GoogleRefreshHostedDomainRules.RefreshEarlyPathDecision earlyPathDecision =
+                    GoogleRefreshHostedDomainRules.decideValidTokenEarlyPath(
+                        GoogleProvider.this.idToken,
+                        GoogleProvider.this.hostedDomain,
+                        isValidIdToken && accessOk
+                    );
+                if (earlyPathDecision.rejectForHostedDomain) {
+                    call.reject(GoogleRefreshHostedDomainRules.refreshHostedDomainRejectionMessage(GoogleProvider.this.hostedDomain));
+                    return;
+                }
+                if (earlyPathDecision.resolveWithoutCredentialRefresh) {
+                    call.resolve();
+                    return;
                 }
             }
         } catch (Exception e) {
