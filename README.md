@@ -1242,6 +1242,12 @@ If validation fails or times out, `refresh()` continues even when a token remain
 `skipAuthOnlyAuthorizationAfterSignIn: true` and default OIDC scopes, a successful credential refresh
 then clears that access token without obtaining a new one.
 
+**Google Android `hostedDomain`:**
+With `hostedDomain` configured, if the saved tokens are still valid, `refresh()` resolves only
+if the saved ID token's `hd` claim matches the configured domain. A missing or mismatched claim
+causes rejection. If the tokens need refreshing, `refresh()` requests a new ID token from
+Credential Manager and checks its `hd` claim instead. The email domain alone is insufficient.
+
 **Google Offline Mode Limitation:**
 This method is NOT supported when Google is initialized with `mode: 'offline'`.
 Offline mode only returns `serverAuthCode` for backend token exchange, so token refresh must happen on your backend.
