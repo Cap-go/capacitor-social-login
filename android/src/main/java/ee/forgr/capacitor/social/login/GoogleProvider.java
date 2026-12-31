@@ -1118,15 +1118,8 @@ public class GoogleProvider implements SocialProvider {
             return;
         }
 
-        boolean isBottomUi = false;
         JSONObject options = call.getObject("options", new JSObject());
-        if (options.has("style")) {
-            try {
-                isBottomUi = options.getString("style").equals("bottom");
-            } catch (JSONException ex) {
-                // do nothing
-            }
-        }
+        boolean isBottomUi = GoogleLoginHostedDomainUiRules.useBottomUi("bottom".equals(options.optString("style")), this.hostedDomain);
         if (isAccountReauthFailed(errorMessage)) {
             handleAccountReauthFailed(e, call, config, options);
             return;
@@ -1533,18 +1526,17 @@ public class GoogleProvider implements SocialProvider {
                 if (GoogleProvider.this.accessToken != null && !GoogleProvider.this.accessToken.isEmpty()) {
                     accessOk = accessTokenIsValid(GoogleProvider.this.accessToken).get(7, TimeUnit.SECONDS);
                 }
-                if (isValidIdToken && accessOk) {
-                    if (
-                        GoogleHostedDomainRules.hasConfiguredHostedDomain(GoogleProvider.this.hostedDomain) &&
-                        !GoogleHostedDomainRules.idTokenSatisfiesHostedDomain(GoogleProvider.this.idToken, GoogleProvider.this.hostedDomain)
-                    ) {
-                        call.reject(
-                            "Failed to refresh tokens: signed-in account is outside the configured hosted domain (" +
-                                GoogleProvider.this.hostedDomain +
-                                ")."
-                        );
-                        return;
-                    }
+                GoogleRefreshHostedDomainRules.RefreshEarlyPathDecision earlyPathDecision =
+                    GoogleRefreshHostedDomainRules.decideValidTokenEarlyPath(
+                        GoogleProvider.this.idToken,
+                        GoogleProvider.this.hostedDomain,
+                        isValidIdToken && accessOk
+                    );
+                if (earlyPathDecision.rejectForHostedDomain) {
+                    call.reject(GoogleRefreshHostedDomainRules.refreshHostedDomainRejectionMessage(GoogleProvider.this.hostedDomain));
+                    return;
+                }
+                if (earlyPathDecision.resolveWithoutCredentialRefresh) {
                     call.resolve();
                     return;
                 }
@@ -1597,14 +1589,9 @@ public class GoogleProvider implements SocialProvider {
                         );
                         String newIdToken = googleIdTokenCredential.getIdToken();
 
-                        if (
-                            GoogleHostedDomainRules.hasConfiguredHostedDomain(GoogleProvider.this.hostedDomain) &&
-                            !GoogleHostedDomainRules.idTokenSatisfiesHostedDomain(newIdToken, GoogleProvider.this.hostedDomain)
-                        ) {
+                        if (GoogleRefreshHostedDomainRules.shouldRejectRefreshedIdToken(newIdToken, GoogleProvider.this.hostedDomain)) {
                             call.reject(
-                                "Failed to refresh tokens: signed-in account is outside the configured hosted domain (" +
-                                    GoogleProvider.this.hostedDomain +
-                                    ")."
+                                GoogleRefreshHostedDomainRules.refreshHostedDomainRejectionMessage(GoogleProvider.this.hostedDomain)
                             );
                             executor.shutdown();
                             return;

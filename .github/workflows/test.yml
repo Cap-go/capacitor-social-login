@@ -63,6 +63,8 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '21'
+      - name: Check Java 21
+        uses: Cap-go/.github/actions/check-java-21@main
       - name: Build
         id: build_code
         run: npm run verify:android
