@@ -3,7 +3,16 @@ import { registerPlugin } from '@capacitor/core';
 // Eagerly finish OAuth popup redirects before plugin lazy-load (COOP-safe)
 import './oauth-popup-redirect';
 
+import {
+  ANYOAUTH_PROVIDER_ID,
+  asAnyOAuthLoginResult,
+  buildAnyOAuthLoginOptions,
+  buildAnyOAuthOAuthConfig,
+  isAnyOAuthOAuthResult,
+  markAnyOAuthRedirectPending,
+} from './anyoauth-provider';
 import type {
+  AnyOAuthLoginOptions,
   AuthorizationCode,
   AuthorizationCodeOptions,
   InitializeOptions,
@@ -78,6 +87,18 @@ class SocialLoginClient implements SocialLoginPlugin {
       };
     }
 
+    if (next.anyoauth) {
+      const { anyoauth, oauth2, ...rest } = next;
+      next = {
+        ...rest,
+        anyoauth,
+        oauth2: {
+          ...(oauth2 ?? {}),
+          [ANYOAUTH_PROVIDER_ID]: oauth2?.[ANYOAUTH_PROVIDER_ID] ?? buildAnyOAuthOAuthConfig(anyoauth),
+        },
+      };
+    }
+
     return next;
   }
 
@@ -114,11 +135,23 @@ class SocialLoginClient implements SocialLoginPlugin {
       });
       return asTikTokLoginResult(response) as { provider: T; result: ProviderResponseMap[T] };
     }
+    if (options.provider === 'anyoauth') {
+      const anyOAuthOptions = (options.options as AnyOAuthLoginOptions | undefined) ?? {};
+      const oauthOptions = buildAnyOAuthLoginOptions(anyOAuthOptions);
+      if (oauthOptions.flow === 'redirect' && oauthOptions.state) {
+        markAnyOAuthRedirectPending(oauthOptions.state);
+      }
+      const response = await rawSocialLogin.login({
+        provider: 'oauth2',
+        options: oauthOptions,
+      });
+      return asAnyOAuthLoginResult(response) as { provider: T; result: ProviderResponseMap[T] };
+    }
     return rawSocialLogin.login(options);
   }
 
   async logout(options: {
-    provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'oauth2';
+    provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'anyoauth' | 'oauth2';
     providerId?: string;
     clearCachedUserInfo?: boolean;
   }): Promise<void> {
@@ -127,6 +160,9 @@ class SocialLoginClient implements SocialLoginPlugin {
     }
     if (options.provider === 'tiktok') {
       return rawSocialLogin.logout({ provider: 'oauth2', providerId: TIKTOK_PROVIDER_ID });
+    }
+    if (options.provider === 'anyoauth') {
+      return rawSocialLogin.logout({ provider: 'oauth2', providerId: ANYOAUTH_PROVIDER_ID });
     }
     return rawSocialLogin.logout(options);
   }
@@ -138,6 +174,9 @@ class SocialLoginClient implements SocialLoginPlugin {
     if (options.provider === 'tiktok') {
       return rawSocialLogin.isLoggedIn({ provider: 'oauth2', providerId: TIKTOK_PROVIDER_ID });
     }
+    if (options.provider === 'anyoauth') {
+      return rawSocialLogin.isLoggedIn({ provider: 'oauth2', providerId: ANYOAUTH_PROVIDER_ID });
+    }
     return rawSocialLogin.isLoggedIn(options);
   }
 
@@ -147,6 +186,9 @@ class SocialLoginClient implements SocialLoginPlugin {
     }
     if (options.provider === 'tiktok') {
       return rawSocialLogin.getAuthorizationCode({ provider: 'oauth2', providerId: TIKTOK_PROVIDER_ID });
+    }
+    if (options.provider === 'anyoauth') {
+      return rawSocialLogin.getAuthorizationCode({ provider: 'oauth2', providerId: ANYOAUTH_PROVIDER_ID });
     }
     return rawSocialLogin.getAuthorizationCode(options);
   }
@@ -165,6 +207,12 @@ class SocialLoginClient implements SocialLoginPlugin {
       return rawSocialLogin.refresh({
         provider: 'oauth2',
         options: buildTikTokLoginOptions(options.options as TikTokLoginOptions),
+      });
+    }
+    if (options.provider === 'anyoauth') {
+      return rawSocialLogin.refresh({
+        provider: 'oauth2',
+        options: buildAnyOAuthLoginOptions((options.options as AnyOAuthLoginOptions | undefined) ?? {}),
       });
     }
     return rawSocialLogin.refresh(options);
@@ -187,6 +235,14 @@ class SocialLoginClient implements SocialLoginPlugin {
         additionalParameters: options.additionalParameters,
       });
     }
+    if (options.provider === 'anyoauth') {
+      return rawSocialLogin.refreshToken({
+        provider: 'oauth2',
+        providerId: ANYOAUTH_PROVIDER_ID,
+        refreshToken: options.refreshToken,
+        additionalParameters: options.additionalParameters,
+      });
+    }
     return rawSocialLogin.refreshToken(options);
   }
 
@@ -194,6 +250,9 @@ class SocialLoginClient implements SocialLoginPlugin {
     const result = await rawSocialLogin.handleRedirectCallback();
     if (result && isTikTokOAuthResult(result)) {
       return asTikTokLoginResult(result);
+    }
+    if (result && isAnyOAuthOAuthResult(result)) {
+      return asAnyOAuthLoginResult(result);
     }
     return result;
   }
