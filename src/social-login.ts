@@ -8,7 +8,6 @@ import {
   asAnyOAuthLoginResult,
   buildAnyOAuthLoginOptions,
   buildAnyOAuthOAuthConfig,
-  isAnyOAuthOAuthResult,
   markAnyOAuthRedirectPending,
 } from './anyoauth-provider';
 import type {
@@ -250,9 +249,6 @@ class SocialLoginClient implements SocialLoginPlugin {
     const result = await rawSocialLogin.handleRedirectCallback();
     if (result && isTikTokOAuthResult(result)) {
       return asTikTokLoginResult(result);
-    }
-    if (result && isAnyOAuthOAuthResult(result)) {
-      return asAnyOAuthLoginResult(result);
     }
     return result;
   }

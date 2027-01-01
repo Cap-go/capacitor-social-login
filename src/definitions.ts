@@ -727,7 +727,7 @@ export interface OAuth2LoginOptions {
    */
   prompt?: string;
   /**
-   * Web-only (`oauth2` provider only): Use a full-page redirect instead of a popup window.
+   * Web-only (OAuth2-based providers: `oauth2`, `linkedin`, `tiktok`, `anyoauth`): Use a full-page redirect instead of a popup window.
    *
    * When using `redirect`, the promise returned by `login()` will not resolve because the page navigates away.
    * After the redirect lands back in your app, call `SocialLogin.handleRedirectCallback()` on that page to
@@ -1604,6 +1604,8 @@ export interface SocialLoginPlugin {
    * - Intended for redirect-based flows (e.g. `oauth2` with `flow: 'redirect'`) where the page navigates away.
    * - LinkedIn convenience logins (`provider: 'linkedin'`, `flow: 'redirect'`) return `provider: 'linkedin'`.
    *   The same app used as `oauth2` with `providerId: 'linkedin'` keeps `provider: 'oauth2'`.
+   * - AnyOAuth convenience logins (`provider: 'anyoauth'`, `flow: 'redirect'`) return `provider: 'anyoauth'`.
+   *   The same app used as `oauth2` with `providerId: 'anyoauth'` keeps `provider: 'oauth2'`.
    */
   handleRedirectCallback(): Promise<LoginResult | null>;
 
