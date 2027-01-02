@@ -727,7 +727,7 @@ export interface OAuth2LoginOptions {
    */
   prompt?: string;
   /**
-   * Web-only (OAuth2-based providers: `oauth2`, `linkedin`, `tiktok`, `anyoauth`): Use a full-page redirect instead of a popup window.
+   * Web-only (OAuth2-based providers: `oauth2`, `linkedin`, `anyoauth`): Use a full-page redirect instead of a popup window.
    *
    * When using `redirect`, the promise returned by `login()` will not resolve because the page navigates away.
    * After the redirect lands back in your app, call `SocialLogin.handleRedirectCallback()` on that page to
