@@ -253,8 +253,39 @@ export interface TikTokProviderConfig {
 }
 
 /**
+ * AnyOAuth configuration (convenience wrapper around the generic OAuth2 provider).
+ *
+ * AnyOAuth is an OAuth 2.0 broker for Google, GitHub and passwordless email.
+ * Uses the OAuth2 engine with PKCE S256 and these defaults:
+ * - Authorization URL: https://api.anyoauth.com/authorize
+ * - Token URL: https://api.anyoauth.com/v1/token
+ * - Resource URL: https://api.anyoauth.com/v1/profile
+ * - Default scope: `profile`
+ */
+export interface AnyOAuthProviderConfig extends OAuth2ProviderConfig {
+  /**
+   * AnyOAuth client ID.
+   */
+  clientId: string;
+  /**
+   * Redirect URL that receives the OAuth callback.
+   * @example 'https://your-app.example/auth/anyoauth'
+   */
+  redirectUrl: string;
+  /**
+   * Upstream provider AnyOAuth should use for this login.
+   * @default 'google'
+   */
+  provider?: 'google' | 'github' | 'email';
+  /**
+   * Optional client secret (public PKCE clients can omit it).
+   */
+  clientSecret?: string;
+}
+
+/**
  * Options for `refreshToken()`.
- * `providerId` is required for generic `oauth2` and ignored for LinkedIn and TikTok.
+ * `providerId` is required for generic `oauth2` and ignored for LinkedIn, TikTok and AnyOAuth.
  */
 export type RefreshTokenOptions =
   | {
@@ -271,6 +302,12 @@ export type RefreshTokenOptions =
     }
   | {
       provider: 'tiktok';
+      providerId?: string;
+      refreshToken?: string;
+      additionalParameters?: Record<string, string>;
+    }
+  | {
+      provider: 'anyoauth';
       providerId?: string;
       refreshToken?: string;
       additionalParameters?: Record<string, string>;
@@ -330,6 +367,11 @@ export interface InitializeOptions {
    * Convenience wrapper that maps to the OAuth2 provider using TikTok defaults (`client_key`).
    */
   tiktok?: TikTokProviderConfig;
+  /**
+   * AnyOAuth configuration.
+   * Convenience wrapper that maps to the OAuth2 provider using AnyOAuth defaults (PKCE S256).
+   */
+  anyoauth?: AnyOAuthProviderConfig;
   twitter?: {
     /**
      * The OAuth 2.0 client identifier issued by X (Twitter) Developer Portal
@@ -685,7 +727,7 @@ export interface OAuth2LoginOptions {
    */
   prompt?: string;
   /**
-   * Web-only (`oauth2` provider only): Use a full-page redirect instead of a popup window.
+   * Web-only (OAuth2-based providers: `oauth2`, `linkedin`, `anyoauth`): Use a full-page redirect instead of a popup window.
    *
    * When using `redirect`, the promise returned by `login()` will not resolve because the page navigates away.
    * After the redirect lands back in your app, call `SocialLogin.handleRedirectCallback()` on that page to
@@ -725,6 +767,12 @@ export interface TikTokLoginOptions {
    */
   redirectUrl?: string;
 }
+
+/**
+ * AnyOAuth login options (maps to the OAuth2 provider internally).
+ * `providerId` is set to `anyoauth` automatically.
+ */
+export type AnyOAuthLoginOptions = Omit<OAuth2LoginOptions, 'providerId'>;
 
 export interface OAuth2LoginResponse {
   /**
@@ -771,6 +819,11 @@ export type LinkedInLoginResponse = OAuth2LoginResponse;
  * TikTok login response (same shape as generic OAuth2).
  */
 export type TikTokLoginResponse = OAuth2LoginResponse;
+
+/**
+ * AnyOAuth login response (same shape as generic OAuth2).
+ */
+export type AnyOAuthLoginResponse = OAuth2LoginResponse;
 
 export interface GoogleLoginOptions {
   /**
@@ -1011,6 +1064,10 @@ export type LoginOptions =
       options: TikTokLoginOptions;
     }
   | {
+      provider: 'anyoauth';
+      options: AnyOAuthLoginOptions;
+    }
+  | {
       provider: 'oauth2';
       options: OAuth2LoginOptions;
     };
@@ -1043,6 +1100,10 @@ export type LoginResult =
   | {
       provider: 'tiktok';
       result: TikTokLoginResponse;
+    }
+  | {
+      provider: 'anyoauth';
+      result: AnyOAuthLoginResponse;
     }
   | {
       provider: 'oauth2';
@@ -1171,7 +1232,7 @@ export interface AuthorizationCodeOptions {
    * Provider
    * @description Provider for the authorization code
    */
-  provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'linkedin' | 'tiktok' | 'oauth2';
+  provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'linkedin' | 'tiktok' | 'anyoauth' | 'oauth2';
   /**
    * Provider ID for OAuth2 providers (required when provider is 'oauth2')
    * @description The ID used when configuring the OAuth2 provider in initialize()
@@ -1184,7 +1245,7 @@ export interface isLoggedInOptions {
    * Provider
    * @description Provider for the isLoggedIn
    */
-  provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'oauth2';
+  provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'anyoauth' | 'oauth2';
   /**
    * Provider ID for OAuth2 providers (required when provider is 'oauth2')
    * @description The ID used when configuring the OAuth2 provider in initialize()
@@ -1388,6 +1449,7 @@ export type ProviderResponseMap = {
   telegram: TelegramLoginResponse;
   linkedin: LinkedInLoginResponse;
   tiktok: TikTokLoginResponse;
+  anyoauth: AnyOAuthLoginResponse;
   oauth2: OAuth2LoginResponse;
 };
 
@@ -1442,7 +1504,7 @@ export interface SocialLoginPlugin {
    * @throws Error if Google provider is in offline mode
    */
   logout(options: {
-    provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'oauth2';
+    provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'anyoauth' | 'oauth2';
     providerId?: string;
     /**
      * Apple on iOS: also remove the first and family name the plugin keeps on the device. Apple
@@ -1524,7 +1586,7 @@ export interface SocialLoginPlugin {
    * OAuth2 refresh-token helper (feature parity with Capawesome OAuth).
    *
    * Scope:
-   * - Applies to the built-in `oauth2` provider and the LinkedIn and TikTok convenience wrappers.
+   * - Applies to the built-in `oauth2` provider and the LinkedIn, TikTok and AnyOAuth convenience wrappers.
    * - Requires a token endpoint (either `accessTokenEndpoint`/`tokenEndpoint` or `issuerUrl` discovery).
    *
    * Security note:
@@ -1542,6 +1604,8 @@ export interface SocialLoginPlugin {
    * - Intended for redirect-based flows (e.g. `oauth2` with `flow: 'redirect'`) where the page navigates away.
    * - LinkedIn convenience logins (`provider: 'linkedin'`, `flow: 'redirect'`) return `provider: 'linkedin'`.
    *   The same app used as `oauth2` with `providerId: 'linkedin'` keeps `provider: 'oauth2'`.
+   * - AnyOAuth convenience logins (`provider: 'anyoauth'`, `flow: 'redirect'`) return `provider: 'anyoauth'`.
+   *   The same app used as `oauth2` with `providerId: 'anyoauth'` keeps `provider: 'oauth2'`.
    */
   handleRedirectCallback(): Promise<LoginResult | null>;
 

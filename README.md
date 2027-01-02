@@ -54,6 +54,7 @@ This plugin implements social auth for:
 - Telegram (Login Widget)
 - LinkedIn (OAuth 2.0 / OpenID Connect)
 - TikTok (Login Kit / OAuth2)
+- AnyOAuth (Google, GitHub and passwordless email through one OAuth 2.0 broker)
 - Generic OAuth2 (supports multiple providers: GitHub, Azure AD, Auth0, Okta, and any OAuth2-compliant server)
 
 This plugin is the all-in-one solution for social authentication on Web, iOS, and Android.
@@ -765,6 +766,41 @@ console.log(res.result.accessToken?.token);
 
 You can still configure TikTok yourself via `oauth2` plus `clientIdParamName: 'client_key'`.
 
+## AnyOAuth
+
+AnyOAuth is a convenience wrapper around the generic OAuth2 engine for [AnyOAuth](https://anyoauth.com/integrations/), an OAuth 2.0 broker for Google, GitHub and passwordless email. It uses PKCE S256 and scope `profile`.
+
+Create an app in your AnyOAuth project and register your redirect URL, then:
+
+```typescript
+await SocialLogin.initialize({
+  anyoauth: {
+    clientId: 'your-anyoauth-client-id',
+    redirectUrl: 'https://your-app.example/auth/anyoauth',
+    // Optional: google (default), github or email
+    // provider: 'google',
+    // Optional confidential-client secret; public PKCE clients can omit it
+    // clientSecret: 'your-anyoauth-client-secret',
+  },
+});
+
+const res = await SocialLogin.login({
+  provider: 'anyoauth',
+  options: {},
+});
+
+console.log(res.result.accessToken?.token);
+console.log(res.result.resourceData); // { subject, name, username, email, emailVerified, avatarUrl, ... }
+```
+
+The wrapper uses these endpoints:
+
+- authorize: `https://api.anyoauth.com/authorize`
+- token: `https://api.anyoauth.com/v1/token`
+- profile: `https://api.anyoauth.com/v1/profile`
+
+You can still configure AnyOAuth yourself via `oauth2` plus `additionalParameters: { provider: 'google' | 'github' | 'email' }` if you need custom endpoints.
+
 ## OAuth2 (Generic)
 
 The plugin supports generic OAuth2 authentication, allowing you to integrate with any OAuth2-compliant provider (GitHub, Azure AD, Auth0, Okta, Keycloak, custom servers, etc.). You can configure multiple OAuth2 providers simultaneously.
@@ -1163,14 +1199,14 @@ Initialize the plugin
 ### login(...)
 
 ```typescript
-login<T extends "apple" | "google" | "facebook" | "twitter" | "linkedin" | "tiktok" | "oauth2" | "telegram">(options: Extract<LoginOptions, { provider: T; }>) => Promise<{ provider: T; result: ProviderResponseMap[T]; }>
+login<T extends "google" | "apple" | "facebook" | "twitter" | "linkedin" | "tiktok" | "anyoauth" | "oauth2" | "telegram">(options: Extract<LoginOptions, { provider: T; }>) => Promise<{ provider: T; result: ProviderResponseMap[T]; }>
 ```
 
 Login with the selected provider
 
-| Param         | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#extract">Extract</a>&lt;{ provider: 'facebook'; options: <a href="#facebookloginoptions">FacebookLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'google'; options: <a href="#googleloginoptions">GoogleLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'apple'; options: <a href="#appleprovideroptions">AppleProviderOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'twitter'; options: <a href="#twitterloginoptions">TwitterLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'telegram'; options: <a href="#telegramloginoptions">TelegramLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'linkedin'; options: <a href="#linkedinloginoptions">LinkedInLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'tiktok'; options: <a href="#tiktokloginoptions">TikTokLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'oauth2'; options: <a href="#oauth2loginoptions">OAuth2LoginOptions</a>; }, { provider: T; }&gt;</code> |
+| Param         | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#extract">Extract</a>&lt;{ provider: 'facebook'; options: <a href="#facebookloginoptions">FacebookLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'google'; options: <a href="#googleloginoptions">GoogleLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'apple'; options: <a href="#appleprovideroptions">AppleProviderOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'twitter'; options: <a href="#twitterloginoptions">TwitterLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'telegram'; options: <a href="#telegramloginoptions">TelegramLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'linkedin'; options: <a href="#linkedinloginoptions">LinkedInLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'tiktok'; options: <a href="#tiktokloginoptions">TikTokLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'anyoauth'; options: <a href="#anyoauthloginoptions">AnyOAuthLoginOptions</a>; }, { provider: T; }&gt; \| <a href="#extract">Extract</a>&lt;{ provider: 'oauth2'; options: <a href="#oauth2loginoptions">OAuth2LoginOptions</a>; }, { provider: T; }&gt;</code> |
 
 **Returns:** <code>Promise&lt;{ provider: T; result: ProviderResponseMap[T]; }&gt;</code>
 
@@ -1180,14 +1216,14 @@ Login with the selected provider
 ### logout(...)
 
 ```typescript
-logout(options: { provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'oauth2'; providerId?: string; clearCachedUserInfo?: boolean; }) => Promise<void>
+logout(options: { provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'anyoauth' | 'oauth2'; providerId?: string; clearCachedUserInfo?: boolean; }) => Promise<void>
 ```
 
 Logout
 
-| Param         | Type                                                                                                                                                                               |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`options`** | <code>{ provider: 'apple' \| 'google' \| 'facebook' \| 'twitter' \| 'linkedin' \| 'tiktok' \| 'oauth2' \| 'telegram'; providerId?: string; clearCachedUserInfo?: boolean; }</code> |
+| Param         | Type                                                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`options`** | <code>{ provider: 'google' \| 'apple' \| 'facebook' \| 'twitter' \| 'linkedin' \| 'tiktok' \| 'anyoauth' \| 'oauth2' \| 'telegram'; providerId?: string; clearCachedUserInfo?: boolean; }</code> |
 
 --------------------
 
@@ -1282,7 +1318,7 @@ refreshToken(options: RefreshTokenOptions) => Promise<OAuth2LoginResponse>
 OAuth2 refresh-token helper (feature parity with Capawesome OAuth).
 
 Scope:
-- Applies to the built-in `oauth2` provider and the LinkedIn and TikTok convenience wrappers.
+- Applies to the built-in `oauth2` provider and the LinkedIn, TikTok and AnyOAuth convenience wrappers.
 - Requires a token endpoint (either `accessTokenEndpoint`/`tokenEndpoint` or `issuerUrl` discovery).
 
 Security note:
@@ -1312,6 +1348,8 @@ Notes:
 - Intended for redirect-based flows (e.g. `oauth2` with `flow: 'redirect'`) where the page navigates away.
 - LinkedIn convenience logins (`provider: 'linkedin'`, `flow: 'redirect'`) return `provider: 'linkedin'`.
   The same app used as `oauth2` with `providerId: 'linkedin'` keeps `provider: 'oauth2'`.
+- AnyOAuth convenience logins (`provider: 'anyoauth'`, `flow: 'redirect'`) return `provider: 'anyoauth'`.
+  The same app used as `oauth2` with `providerId: 'anyoauth'` keeps `provider: 'oauth2'`.
 
 **Returns:** <code>Promise&lt;<a href="#loginresult">LoginResult</a> | null&gt;</code>
 
@@ -1549,6 +1587,7 @@ On user cancel or dismiss, the Promise rejects with `code === 'USER_CANCELLED'`.
 | **`telegram`** | <code>{ botId: string; redirectUrl?: string; origin?: string; requestAccess?: 'read' \| 'write'; languageCode?: string; }</code>                                                                                    | Telegram Login Widget configuration. Uses Telegram's OAuth widget (`oauth.telegram.org`), not standard OAuth2.                                                                                                                                                                                                              |
 | **`linkedin`** | <code><a href="#linkedinproviderconfig">LinkedInProviderConfig</a></code>                                                                                                                                           | LinkedIn configuration. Convenience wrapper that maps to the OAuth2 provider using LinkedIn defaults.                                                                                                                                                                                                                       |
 | **`tiktok`**   | <code><a href="#tiktokproviderconfig">TikTokProviderConfig</a></code>                                                                                                                                               | TikTok Login Kit configuration. Convenience wrapper that maps to the OAuth2 provider using TikTok defaults (`client_key`).                                                                                                                                                                                                  |
+| **`anyoauth`** | <code><a href="#anyoauthproviderconfig">AnyOAuthProviderConfig</a></code>                                                                                                                                           | AnyOAuth configuration. Convenience wrapper that maps to the OAuth2 provider using AnyOAuth defaults (PKCE S256).                                                                                                                                                                                                           |
 | **`twitter`**  | <code>{ clientId: string; redirectUrl: string; defaultScopes?: string[]; forceLogin?: boolean; audience?: string; }</code>                                                                                          |                                                                                                                                                                                                                                                                                                                             |
 | **`facebook`** | <code>{ appId: string; clientToken?: string; locale?: string; }</code>                                                                                                                                              |                                                                                                                                                                                                                                                                                                                             |
 | **`google`**   | <code>{ iOSClientId?: string; iOSServerClientId?: string; webClientId?: string; mode?: 'online' \| 'offline'; hostedDomain?: string; redirectUrl?: string; skipAuthOnlyAuthorizationAfterSignIn?: boolean; }</code> | Google Sign-In configuration. **Android `hostedDomain`:** When set, login uses the standard Sign in with Google UI (`options.style: 'bottom'` is overridden). Login rejects when `options.autoSelectEnabled` or `options.filterByAuthorizedAccounts` is `true` (Android only; see `hostedDomain` and `GoogleLoginOptions`). |
@@ -1624,6 +1663,25 @@ Uses TikTok OAuth 2.0 endpoints and `client_key` instead of `client_id`.
 | **`scope`**        | <code>string \| string[]</code> | Alias for `scopes`.                                                                                                                                                                                                                                       |                                  |
 | **`pkceEnabled`**  | <code>boolean</code>            | Toggle PKCE usage during the authorization code flow.                                                                                                                                                                                                     | <code>true</code>                |
 | **`logsEnabled`**  | <code>boolean</code>            | Enable verbose debug logging for the TikTok OAuth2 flow.                                                                                                                                                                                                  | <code>false</code>               |
+
+
+#### AnyOAuthProviderConfig
+
+AnyOAuth configuration (convenience wrapper around the generic OAuth2 provider).
+
+AnyOAuth is an OAuth 2.0 broker for Google, GitHub and passwordless email.
+Uses the OAuth2 engine with PKCE S256 and these defaults:
+- Authorization URL: https://api.anyoauth.com/authorize
+- Token URL: https://api.anyoauth.com/v1/token
+- Resource URL: https://api.anyoauth.com/v1/profile
+- Default scope: `profile`
+
+| Prop               | Type                                         | Description                                               | Default               |
+| ------------------ | -------------------------------------------- | --------------------------------------------------------- | --------------------- |
+| **`clientId`**     | <code>string</code>                          | AnyOAuth client ID.                                       |                       |
+| **`redirectUrl`**  | <code>string</code>                          | Redirect URL that receives the OAuth callback.            |                       |
+| **`provider`**     | <code>'google' \| 'github' \| 'email'</code> | Upstream provider AnyOAuth should use for this login.     | <code>'google'</code> |
+| **`clientSecret`** | <code>string</code>                          | Optional client secret (public PKCE clients can omit it). |                       |
 
 
 #### FacebookLoginResponse
@@ -1794,18 +1852,18 @@ Uses TikTok OAuth 2.0 endpoints and `client_key` instead of `client_id`.
 
 #### OAuth2LoginOptions
 
-| Prop                       | Type                                                            | Description                                                                                                                                                                                                                                                                                                                | Default              |
-| -------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| **`providerId`**           | <code>string</code>                                             | The provider ID as configured in initialize() This is required to identify which OAuth2 provider to use                                                                                                                                                                                                                    |                      |
-| **`scope`**                | <code>string \| string[]</code>                                 | Override the scopes for this login request If not provided, uses the scopes from initialization                                                                                                                                                                                                                            |                      |
-| **`scopes`**               | <code>string[]</code>                                           | Alias for `scope` using common naming (`scopes`). If both are provided, `scope` takes precedence.                                                                                                                                                                                                                          |                      |
-| **`state`**                | <code>string</code>                                             | Custom state parameter for CSRF protection If not provided, a random value is generated                                                                                                                                                                                                                                    |                      |
-| **`codeVerifier`**         | <code>string</code>                                             | Override PKCE code verifier (for testing purposes) If not provided, a secure random verifier is generated                                                                                                                                                                                                                  |                      |
-| **`redirectUrl`**          | <code>string</code>                                             | Override redirect URL for this login request                                                                                                                                                                                                                                                                               |                      |
-| **`additionalParameters`** | <code><a href="#record">Record</a>&lt;string, string&gt;</code> | Additional parameters to add to the authorization URL                                                                                                                                                                                                                                                                      |                      |
-| **`loginHint`**            | <code>string</code>                                             | Convenience option for OIDC `login_hint`. Equivalent to passing `additionalParameters.login_hint`.                                                                                                                                                                                                                         |                      |
-| **`prompt`**               | <code>string</code>                                             | Convenience option for OAuth/OIDC `prompt`. Equivalent to passing `additionalParameters.prompt`.                                                                                                                                                                                                                           |                      |
-| **`flow`**                 | <code>'popup' \| 'redirect'</code>                              | Web-only (`oauth2` provider only): Use a full-page redirect instead of a popup window. When using `redirect`, the promise returned by `login()` will not resolve because the page navigates away. After the redirect lands back in your app, call `SocialLogin.handleRedirectCallback()` on that page to parse the result. | <code>'popup'</code> |
+| Prop                       | Type                                                            | Description                                                                                                                                                                                                                                                                                                                                                  | Default              |
+| -------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| **`providerId`**           | <code>string</code>                                             | The provider ID as configured in initialize() This is required to identify which OAuth2 provider to use                                                                                                                                                                                                                                                      |                      |
+| **`scope`**                | <code>string \| string[]</code>                                 | Override the scopes for this login request If not provided, uses the scopes from initialization                                                                                                                                                                                                                                                              |                      |
+| **`scopes`**               | <code>string[]</code>                                           | Alias for `scope` using common naming (`scopes`). If both are provided, `scope` takes precedence.                                                                                                                                                                                                                                                            |                      |
+| **`state`**                | <code>string</code>                                             | Custom state parameter for CSRF protection If not provided, a random value is generated                                                                                                                                                                                                                                                                      |                      |
+| **`codeVerifier`**         | <code>string</code>                                             | Override PKCE code verifier (for testing purposes) If not provided, a secure random verifier is generated                                                                                                                                                                                                                                                    |                      |
+| **`redirectUrl`**          | <code>string</code>                                             | Override redirect URL for this login request                                                                                                                                                                                                                                                                                                                 |                      |
+| **`additionalParameters`** | <code><a href="#record">Record</a>&lt;string, string&gt;</code> | Additional parameters to add to the authorization URL                                                                                                                                                                                                                                                                                                        |                      |
+| **`loginHint`**            | <code>string</code>                                             | Convenience option for OIDC `login_hint`. Equivalent to passing `additionalParameters.login_hint`.                                                                                                                                                                                                                                                           |                      |
+| **`prompt`**               | <code>string</code>                                             | Convenience option for OAuth/OIDC `prompt`. Equivalent to passing `additionalParameters.prompt`.                                                                                                                                                                                                                                                             |                      |
+| **`flow`**                 | <code>'popup' \| 'redirect'</code>                              | Web-only (OAuth2-based providers: `oauth2`, `linkedin`, `anyoauth`): Use a full-page redirect instead of a popup window. When using `redirect`, the promise returned by `login()` will not resolve because the page navigates away. After the redirect lands back in your app, call `SocialLogin.handleRedirectCallback()` on that page to parse the result. | <code>'popup'</code> |
 
 
 #### TikTokLoginOptions
@@ -1821,10 +1879,10 @@ Uses TikTok OAuth 2.0 endpoints and `client_key` instead of `client_id`.
 
 #### isLoggedInOptions
 
-| Prop             | Type                                                                                                            | Description                                                           |
-| ---------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **`provider`**   | <code>'apple' \| 'google' \| 'facebook' \| 'twitter' \| 'linkedin' \| 'tiktok' \| 'oauth2' \| 'telegram'</code> | Provider                                                              |
-| **`providerId`** | <code>string</code>                                                                                             | Provider ID for OAuth2 providers (required when provider is 'oauth2') |
+| Prop             | Type                                                                                                                          | Description                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **`provider`**   | <code>'google' \| 'apple' \| 'facebook' \| 'twitter' \| 'linkedin' \| 'tiktok' \| 'anyoauth' \| 'oauth2' \| 'telegram'</code> | Provider                                                              |
+| **`providerId`** | <code>string</code>                                                                                                           | Provider ID for OAuth2 providers (required when provider is 'oauth2') |
 
 
 #### AuthorizationCode
@@ -1837,10 +1895,10 @@ Uses TikTok OAuth 2.0 endpoints and `client_key` instead of `client_id`.
 
 #### AuthorizationCodeOptions
 
-| Prop             | Type                                                                                              | Description                                                           |
-| ---------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **`provider`**   | <code>'apple' \| 'google' \| 'facebook' \| 'twitter' \| 'linkedin' \| 'tiktok' \| 'oauth2'</code> | Provider                                                              |
-| **`providerId`** | <code>string</code>                                                                               | Provider ID for OAuth2 providers (required when provider is 'oauth2') |
+| Prop             | Type                                                                                                            | Description                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **`provider`**   | <code>'google' \| 'apple' \| 'facebook' \| 'twitter' \| 'linkedin' \| 'tiktok' \| 'anyoauth' \| 'oauth2'</code> | Provider                                                              |
+| **`providerId`** | <code>string</code>                                                                                             | Provider ID for OAuth2 providers (required when provider is 'oauth2') |
 
 
 #### FacebookGetProfileResponse
@@ -1966,7 +2024,7 @@ Construct a type with a set of properties K of type T
 
 #### ProviderResponseMap
 
-<code>{ facebook: <a href="#facebookloginresponse">FacebookLoginResponse</a>; google: <a href="#googleloginresponse">GoogleLoginResponse</a>; apple: <a href="#appleproviderresponse">AppleProviderResponse</a>; twitter: <a href="#twitterloginresponse">TwitterLoginResponse</a>; telegram: <a href="#telegramloginresponse">TelegramLoginResponse</a>; linkedin: <a href="#linkedinloginresponse">LinkedInLoginResponse</a>; tiktok: <a href="#tiktokloginresponse">TikTokLoginResponse</a>; oauth2: <a href="#oauth2loginresponse">OAuth2LoginResponse</a>; }</code>
+<code>{ facebook: <a href="#facebookloginresponse">FacebookLoginResponse</a>; google: <a href="#googleloginresponse">GoogleLoginResponse</a>; apple: <a href="#appleproviderresponse">AppleProviderResponse</a>; twitter: <a href="#twitterloginresponse">TwitterLoginResponse</a>; telegram: <a href="#telegramloginresponse">TelegramLoginResponse</a>; linkedin: <a href="#linkedinloginresponse">LinkedInLoginResponse</a>; tiktok: <a href="#tiktokloginresponse">TikTokLoginResponse</a>; anyoauth: <a href="#anyoauthloginresponse">AnyOAuthLoginResponse</a>; oauth2: <a href="#oauth2loginresponse">OAuth2LoginResponse</a>; }</code>
 
 
 #### GoogleLoginResponse
@@ -1988,9 +2046,16 @@ TikTok login response (same shape as generic OAuth2).
 <code><a href="#oauth2loginresponse">OAuth2LoginResponse</a></code>
 
 
+#### AnyOAuthLoginResponse
+
+AnyOAuth login response (same shape as generic OAuth2).
+
+<code><a href="#oauth2loginresponse">OAuth2LoginResponse</a></code>
+
+
 #### LoginOptions
 
-<code>{ provider: 'facebook'; options: <a href="#facebookloginoptions">FacebookLoginOptions</a>; } | { provider: 'google'; options: <a href="#googleloginoptions">GoogleLoginOptions</a>; } | { provider: 'apple'; options: <a href="#appleprovideroptions">AppleProviderOptions</a>; } | { provider: 'twitter'; options: <a href="#twitterloginoptions">TwitterLoginOptions</a>; } | { provider: 'telegram'; options: <a href="#telegramloginoptions">TelegramLoginOptions</a>; } | { provider: 'linkedin'; options: <a href="#linkedinloginoptions">LinkedInLoginOptions</a>; } | { provider: 'tiktok'; options: <a href="#tiktokloginoptions">TikTokLoginOptions</a>; } | { provider: 'oauth2'; options: <a href="#oauth2loginoptions">OAuth2LoginOptions</a>; }</code>
+<code>{ provider: 'facebook'; options: <a href="#facebookloginoptions">FacebookLoginOptions</a>; } | { provider: 'google'; options: <a href="#googleloginoptions">GoogleLoginOptions</a>; } | { provider: 'apple'; options: <a href="#appleprovideroptions">AppleProviderOptions</a>; } | { provider: 'twitter'; options: <a href="#twitterloginoptions">TwitterLoginOptions</a>; } | { provider: 'telegram'; options: <a href="#telegramloginoptions">TelegramLoginOptions</a>; } | { provider: 'linkedin'; options: <a href="#linkedinloginoptions">LinkedInLoginOptions</a>; } | { provider: 'tiktok'; options: <a href="#tiktokloginoptions">TikTokLoginOptions</a>; } | { provider: 'anyoauth'; options: <a href="#anyoauthloginoptions">AnyOAuthLoginOptions</a>; } | { provider: 'oauth2'; options: <a href="#oauth2loginoptions">OAuth2LoginOptions</a>; }</code>
 
 
 #### LinkedInLoginOptions
@@ -2022,6 +2087,14 @@ From T, pick a set of properties whose keys are in the union K
 <code>T extends U ? never : T</code>
 
 
+#### AnyOAuthLoginOptions
+
+AnyOAuth login options (maps to the OAuth2 provider internally).
+`providerId` is set to `anyoauth` automatically.
+
+<code><a href="#omit">Omit</a>&lt;<a href="#oauth2loginoptions">OAuth2LoginOptions</a>, 'providerId'&gt;</code>
+
+
 #### Extract
 
 <a href="#extract">Extract</a> from T those types that are assignable to U
@@ -2032,14 +2105,14 @@ From T, pick a set of properties whose keys are in the union K
 #### RefreshTokenOptions
 
 Options for `refreshToken()`.
-`providerId` is required for generic `oauth2` and ignored for LinkedIn and TikTok.
+`providerId` is required for generic `oauth2` and ignored for LinkedIn, TikTok and AnyOAuth.
 
-<code>{ provider: 'oauth2'; providerId: string; refreshToken?: string; additionalParameters?: <a href="#record">Record</a>&lt;string, string&gt;; } | { provider: 'linkedin'; providerId?: string; refreshToken?: string; additionalParameters?: <a href="#record">Record</a>&lt;string, string&gt;; } | { provider: 'tiktok'; providerId?: string; refreshToken?: string; additionalParameters?: <a href="#record">Record</a>&lt;string, string&gt;; }</code>
+<code>{ provider: 'oauth2'; providerId: string; refreshToken?: string; additionalParameters?: <a href="#record">Record</a>&lt;string, string&gt;; } | { provider: 'linkedin'; providerId?: string; refreshToken?: string; additionalParameters?: <a href="#record">Record</a>&lt;string, string&gt;; } | { provider: 'tiktok'; providerId?: string; refreshToken?: string; additionalParameters?: <a href="#record">Record</a>&lt;string, string&gt;; } | { provider: 'anyoauth'; providerId?: string; refreshToken?: string; additionalParameters?: <a href="#record">Record</a>&lt;string, string&gt;; }</code>
 
 
 #### LoginResult
 
-<code>{ provider: 'facebook'; result: <a href="#facebookloginresponse">FacebookLoginResponse</a>; } | { provider: 'google'; result: <a href="#googleloginresponse">GoogleLoginResponse</a>; } | { provider: 'apple'; result: <a href="#appleproviderresponse">AppleProviderResponse</a>; } | { provider: 'twitter'; result: <a href="#twitterloginresponse">TwitterLoginResponse</a>; } | { provider: 'telegram'; result: <a href="#telegramloginresponse">TelegramLoginResponse</a>; } | { provider: 'linkedin'; result: <a href="#linkedinloginresponse">LinkedInLoginResponse</a>; } | { provider: 'tiktok'; result: <a href="#tiktokloginresponse">TikTokLoginResponse</a>; } | { provider: 'oauth2'; result: <a href="#oauth2loginresponse">OAuth2LoginResponse</a>; }</code>
+<code>{ provider: 'facebook'; result: <a href="#facebookloginresponse">FacebookLoginResponse</a>; } | { provider: 'google'; result: <a href="#googleloginresponse">GoogleLoginResponse</a>; } | { provider: 'apple'; result: <a href="#appleproviderresponse">AppleProviderResponse</a>; } | { provider: 'twitter'; result: <a href="#twitterloginresponse">TwitterLoginResponse</a>; } | { provider: 'telegram'; result: <a href="#telegramloginresponse">TelegramLoginResponse</a>; } | { provider: 'linkedin'; result: <a href="#linkedinloginresponse">LinkedInLoginResponse</a>; } | { provider: 'tiktok'; result: <a href="#tiktokloginresponse">TikTokLoginResponse</a>; } | { provider: 'anyoauth'; result: <a href="#anyoauthloginresponse">AnyOAuthLoginResponse</a>; } | { provider: 'oauth2'; result: <a href="#oauth2loginresponse">OAuth2LoginResponse</a>; }</code>
 
 
 #### ProviderSpecificCallResponseMap

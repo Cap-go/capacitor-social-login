@@ -1,5 +1,14 @@
 import { WebPlugin } from '@capacitor/core';
 
+import {
+  ANYOAUTH_PROVIDER_ID,
+  asAnyOAuthLoginResult,
+  buildAnyOAuthLoginOptions,
+  buildAnyOAuthOAuthConfig,
+  consumeAnyOAuthRedirectPending,
+  isAnyOAuthOAuthResult,
+  markAnyOAuthRedirectPending,
+} from './anyoauth-provider';
 import { AppleSocialLogin } from './apple-provider';
 import type {
   SocialLoginPlugin,
@@ -25,6 +34,7 @@ import type {
   TelegramLoginOptions,
   LinkedInLoginOptions,
   TikTokLoginOptions,
+  AnyOAuthLoginOptions,
   RefreshTokenOptions,
 } from './definitions';
 import { createUserCancelledError, inferUserCancelledError } from './errors';
@@ -238,6 +248,9 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
         oauth2Configs[TIKTOK_PROVIDER_ID] = buildTikTokOAuthConfig(options.tiktok);
       }
     }
+    if (options.anyoauth && !oauth2Configs[ANYOAUTH_PROVIDER_ID]) {
+      oauth2Configs[ANYOAUTH_PROVIDER_ID] = buildAnyOAuthOAuthConfig(options.anyoauth);
+    }
     if (Object.keys(oauth2Configs).length > 0) {
       initPromises.push(this.oauth2Provider.initializeProviders(oauth2Configs));
     }
@@ -289,6 +302,15 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
         );
         return asTikTokLoginResult(response) as { provider: T; result: ProviderResponseMap[T] };
       }
+      case 'anyoauth': {
+        const anyOAuthOptions = (options.options as AnyOAuthLoginOptions | undefined) ?? {};
+        const oauthOptions = buildAnyOAuthLoginOptions(anyOAuthOptions);
+        if (oauthOptions.flow === 'redirect' && oauthOptions.state) {
+          markAnyOAuthRedirectPending(oauthOptions.state);
+        }
+        const response = await this.oauth2Provider.login(oauthOptions);
+        return asAnyOAuthLoginResult(response) as { provider: T; result: ProviderResponseMap[T] };
+      }
       case 'oauth2':
         return this.oauth2Provider.login(options.options as OAuth2LoginOptions) as Promise<{
           provider: T;
@@ -300,7 +322,7 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
   }
 
   async logout(options: {
-    provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'oauth2';
+    provider: 'apple' | 'google' | 'facebook' | 'twitter' | 'telegram' | 'linkedin' | 'tiktok' | 'anyoauth' | 'oauth2';
     providerId?: string;
     clearCachedUserInfo?: boolean;
   }): Promise<void> {
@@ -319,6 +341,8 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
         return this.oauth2Provider.logout(LINKEDIN_PROVIDER_ID);
       case 'tiktok':
         return this.oauth2Provider.logout(TIKTOK_PROVIDER_ID);
+      case 'anyoauth':
+        return this.oauth2Provider.logout(ANYOAUTH_PROVIDER_ID);
       case 'oauth2':
         if (!options.providerId) {
           throw new Error('providerId is required for oauth2 logout');
@@ -345,6 +369,8 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
         return this.oauth2Provider.isLoggedIn(LINKEDIN_PROVIDER_ID);
       case 'tiktok':
         return this.oauth2Provider.isLoggedIn(TIKTOK_PROVIDER_ID);
+      case 'anyoauth':
+        return this.oauth2Provider.isLoggedIn(ANYOAUTH_PROVIDER_ID);
       case 'oauth2':
         if (!options.providerId) {
           throw new Error('providerId is required for oauth2 isLoggedIn');
@@ -369,6 +395,8 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
         return this.oauth2Provider.getAuthorizationCode(LINKEDIN_PROVIDER_ID);
       case 'tiktok':
         return this.oauth2Provider.getAuthorizationCode(TIKTOK_PROVIDER_ID);
+      case 'anyoauth':
+        return this.oauth2Provider.getAuthorizationCode(ANYOAUTH_PROVIDER_ID);
       case 'oauth2':
         if (!options.providerId) {
           throw new Error('providerId is required for oauth2 getAuthorizationCode');
@@ -395,6 +423,8 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
         return this.oauth2Provider.refresh(LINKEDIN_PROVIDER_ID);
       case 'tiktok':
         return this.oauth2Provider.refresh(TIKTOK_PROVIDER_ID);
+      case 'anyoauth':
+        return this.oauth2Provider.refresh(ANYOAUTH_PROVIDER_ID);
       case 'oauth2': {
         const oauth2Options = options.options as OAuth2LoginOptions;
         if (!oauth2Options?.providerId) {
@@ -434,8 +464,11 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
     if (options.provider === 'tiktok') {
       return this.oauth2Provider.refreshToken(TIKTOK_PROVIDER_ID, options.refreshToken, options.additionalParameters);
     }
+    if (options.provider === 'anyoauth') {
+      return this.oauth2Provider.refreshToken(ANYOAUTH_PROVIDER_ID, options.refreshToken, options.additionalParameters);
+    }
     if (options.provider !== 'oauth2') {
-      throw new Error('refreshToken is only implemented for oauth2, linkedin, and tiktok on web');
+      throw new Error('refreshToken is only implemented for oauth2, linkedin, tiktok, and anyoauth on web');
     }
     return this.oauth2Provider.refreshToken(options.providerId, options.refreshToken, options.additionalParameters);
   }
@@ -444,6 +477,7 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
     const parsed = await this.parseRedirectResult();
     const callbackState = parsed.state ?? new URL(window.location.href).searchParams.get('state');
     const pendingLinkedInRedirect = consumeLinkedInRedirectPending(callbackState);
+    const pendingAnyOAuthRedirect = consumeAnyOAuthRedirectPending(callbackState);
     const result = parsed.result;
     if (!result) return null;
     if ('error' in result) {
@@ -451,6 +485,9 @@ export class SocialLoginWeb extends WebPlugin implements SocialLoginPlugin {
     }
     if (pendingLinkedInRedirect && isLinkedInOAuthResult(result)) {
       return asLinkedInLoginResult(result);
+    }
+    if (pendingAnyOAuthRedirect && isAnyOAuthOAuthResult(result)) {
+      return asAnyOAuthLoginResult(result);
     }
     if (isTikTokOAuthResult(result)) {
       return asTikTokLoginResult(result);
